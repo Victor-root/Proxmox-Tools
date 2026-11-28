@@ -2287,6 +2287,7 @@ body>.x-mask{background-color:rgba(16,24,40,.25);backdrop-filter:blur(3px)}
 .x-boundlist.proxmox-tags-full{margin-top:8px;padding:5px;border:1px solid #d0d5dd;border-radius:12px;background-color:#fff;box-shadow:0 16px 40px -12px rgba(0,0,0,.35);animation:modern-tag-picker-in .14s ease-out}
 .x-boundlist.proxmox-tags-full .x-boundlist-item{margin:1px 0;padding:4px 8px;border:0;border-radius:8px;background-color:rgba(0,0,0,0);transition:background-color .12s}
 .x-boundlist.proxmox-tags-full .x-boundlist-item.x-boundlist-item-over,.x-boundlist.proxmox-tags-full .x-boundlist-item.x-boundlist-selected{background-color:rgba(226,89,11,.1)}
+[id^=pveGuestSummary-] .x-column-layout-ct>.x-autocontainer-outerCt>.x-autocontainer-innerCt{display:flex;flex-wrap:wrap;align-items:flex-start}
 .x-border-layout-ct>.x-panel>.x-panel-bodyWrap>.x-tab-bar-default,.x-toolbar-default:has(>.x-box-inner .x-panel-header-text-default),.x-window-header-default,.x-panel-header-default{background-color:#fff;background-image:linear-gradient(rgba(226, 89, 11, 0.1), rgba(226, 89, 11, 0.1));border-color:rgba(226,89,11,.25)}
 .x-tool{isolation:isolate}
 .x-tool::before{content:"";position:absolute;inset:-4px;z-index:-1;border-radius:6px;transition:background-color .15s}
@@ -2382,6 +2383,7 @@ body>.x-mask{background-color:rgba(5,7,12,.55);backdrop-filter:blur(3px)}
 .x-boundlist.proxmox-tags-full{margin-top:8px;padding:5px;border:1px solid #333947;border-radius:12px;background-color:#181c25;box-shadow:0 16px 40px -12px rgba(0,0,0,.7);animation:modern-tag-picker-in .14s ease-out}
 .x-boundlist.proxmox-tags-full .x-boundlist-item{margin:1px 0;padding:4px 8px;border:0;border-radius:8px;background-color:rgba(0,0,0,0);transition:background-color .12s}
 .x-boundlist.proxmox-tags-full .x-boundlist-item.x-boundlist-item-over,.x-boundlist.proxmox-tags-full .x-boundlist-item.x-boundlist-selected{background-color:rgba(240,105,15,.14)}
+[id^=pveGuestSummary-] .x-column-layout-ct>.x-autocontainer-outerCt>.x-autocontainer-innerCt{display:flex;flex-wrap:wrap;align-items:flex-start}
 .x-border-layout-ct>.x-panel>.x-panel-bodyWrap>.x-tab-bar-default,.x-toolbar-default:has(>.x-box-inner .x-panel-header-text-default),.x-window-header-default,.x-panel-header-default{background-color:#161a22;background-image:linear-gradient(rgba(240, 105, 15, 0.14), rgba(240, 105, 15, 0.14));border-color:rgba(240,105,15,.25)}
 .x-tool{isolation:isolate}
 .x-tool::before{content:"";position:absolute;inset:-4px;z-index:-1;border-radius:6px;transition:background-color .15s}

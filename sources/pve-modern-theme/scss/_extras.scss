@@ -429,3 +429,14 @@ $tag-actions: '.x-box-target:has(> .pve-tag-inline-button) > .x-btn, .proxmox-ta
     }
   }
 }
+
+// The summary of a guest lays its panels out in floating columns, all 300px
+// high in the stock interface. The status panel grows with its content here
+// (see the summary patch), and on a container it ended a little lower than
+// the CPU chart next to it: the next chart then floated into the gap under
+// the CPU chart instead of starting a new row. Rows keep them aligned.
+[id^="pveGuestSummary-"] .x-column-layout-ct > .x-autocontainer-outerCt > .x-autocontainer-innerCt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
