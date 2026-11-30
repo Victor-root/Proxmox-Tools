@@ -70,6 +70,9 @@ tr_msg() {
         fr:menu_console) echo "Option : bouton Démarrer dans la console d'un invité arrêté (activer ou désactiver)" ;;
         en:menu_console) echo "Option: Start button in the console of a stopped guest (enable or disable)" ;;
 
+        fr:menu_ipv4) echo "Option : IPv4 en premier dans les adresses d'une VM ou d'un conteneur (activer ou désactiver)" ;;
+        en:menu_ipv4) echo "Option: IPv4 first in the addresses of a VM or container (enable or disable)" ;;
+
         fr:menu_default) echo "Thème par défaut du serveur (aussi sur la page de connexion)" ;;
         en:menu_default) echo "Default theme of the server (login page included)" ;;
 
@@ -171,6 +174,8 @@ tr_msg() {
         en:status_storage) echo "TiB sizes option" ;;
         fr:status_console) echo "Option bouton Démarrer de la console" ;;
         en:status_console) echo "Console Start button option" ;;
+        fr:status_ipv4) echo "Option IPv4 en premier" ;;
+        en:status_ipv4) echo "IPv4 first option" ;;
 
         fr:status_default) echo "Thème par défaut du serveur" ;;
         en:status_default) echo "Default theme of the server" ;;
@@ -273,6 +278,13 @@ tr_msg() {
 
         fr:storage_body_2) echo "Cette option le fait compter par 1024 comme partout ailleurs. Le pourcentage ne change pas. Elle modifie une ligne de pvemanagerlib.js et fonctionne avec ou sans les thèmes." ;;
         en:storage_body_2) echo "This option makes it count by 1024 like everywhere else. The percentage does not change. It changes one line of pvemanagerlib.js and works with or without the themes." ;;
+
+        fr:ipv4_title) echo "ADRESSES IP D'UN INVITÉ" ;;
+        en:ipv4_title) echo "GUEST IP ADDRESSES" ;;
+        fr:ipv4_body_1) echo "Le panneau d'état d'une VM ou d'un conteneur montre ses 2 premières adresses IP dans l'ordre où l'invité les donne, souvent ses adresses IPv6 d'abord, et l'IPv4 n'apparaît que dans la fenêtre « Plus », en dernier." ;;
+        en:ipv4_body_1) echo "The status panel of a VM or container shows its first 2 IP addresses in the order the guest gives them, often its IPv6 addresses first, and the IPv4 one only shows in the \"More\" window, last." ;;
+        fr:ipv4_body_2) echo "Cette option place les adresses IPv4 en premier, dans le panneau comme dans la fenêtre « Plus ». Elle ajoute une ligne à ${PVE_FILE} et fonctionne avec ou sans les thèmes. Rechargez la page pour voir le résultat." ;;
+        en:ipv4_body_2) echo "This option puts the IPv4 addresses first, in the panel and in the \"More\" window. It adds one line to ${PVE_FILE} and works with or without the themes. Reload the page to see the result." ;;
 
         fr:console_title) echo "BOUTON DÉMARRER DE LA CONSOLE" ;;
         en:console_title) echo "CONSOLE START BUTTON" ;;
@@ -730,6 +742,24 @@ STORAGE_STOCK = (
 )
 STORAGE_PATCHED = STORAGE_STOCK.replace("render_size_usage(val, max, true)", "render_size_usage(val, max)")
 
+# PVE.panel.IPViewBase.getDefaultIps() picks the 2 addresses of the status
+# panel; the window of its More button shows the same nics. Ordering the
+# addresses of each nic there, IPv4 first and otherwise as the guest gave
+# them, covers both.
+IPV4_STOCK = (
+    "    getDefaultIps: function (nics) {\n"
+    "        var _me = this;\n"
+    "        var ips = [];\n"
+    "        nics.forEach(function (nic) {\n"
+)
+IPV4_PATCHED = IPV4_STOCK.replace(
+    "        var ips = [];\n",
+    "        var ips = [];\n"
+    "        nics.forEach((nic) => nic['ip-addresses']?.sort((a, b) =>\n"
+    "            String(a['ip-address']).includes(':') - String(b['ip-address']).includes(':')));\n",
+    1,
+)
+
 PATCHES = {
     "selector": ("PX_FILE", SELECTOR_STOCK, SELECTOR_PATCHED),
     "charts": ("PX_FILE", CHARTS_STOCK, CHARTS_PATCHED),
@@ -739,6 +769,7 @@ PATCHES = {
     "notes": ("PVE_FILE", NOTES_STOCK, NOTES_PATCHED),
     "storage": ("PVE_FILE", STORAGE_STOCK, STORAGE_PATCHED),
     "console": ("XTERM_FILE", CONSOLE_STOCK, CONSOLE_PATCHED),
+    "ipv4": ("PVE_FILE", IPV4_STOCK, IPV4_PATCHED),
 }
 
 # get_index() falls back to this theme when the browser sends no
@@ -1003,7 +1034,7 @@ default_state() {
 
 applied_patches() {
     local name default
-    for name in selector charts logs summary gap notes storage console; do
+    for name in selector charts logs summary gap notes storage console ipv4; do
         if [[ "$(patch_state "$name")" == "patched" ]]; then
             echo "$name"
         fi
@@ -1088,6 +1119,7 @@ patch_label() {
         notes) tr_msg status_notes ;;
         storage) tr_msg status_storage ;;
         console) tr_msg status_console ;;
+        ipv4) tr_msg status_ipv4 ;;
     esac
 }
 
@@ -1155,6 +1187,7 @@ show_status() {
         "$(tr_msg status_notes): ${BOLD}$(state_label "$(patch_state notes)")" \
         "$(tr_msg status_storage): ${BOLD}$(state_label "$(patch_state storage)")" \
         "$(tr_msg status_console): ${BOLD}$(state_label "$(patch_state console)")" \
+        "$(tr_msg status_ipv4): ${BOLD}$(state_label "$(patch_state ipv4)")" \
         "$(tr_msg status_default): ${BOLD}$(default_label "$(default_state)")" \
         "$(tr_msg status_auto_reapply): ${BOLD}${hook_state}"
 }
@@ -1271,6 +1304,10 @@ toggle_storage() {
 
 toggle_console() {
     toggle_option console "$(tr_msg console_title)" "$(tr_msg console_body_1)" "$(tr_msg console_body_2)"
+}
+
+toggle_ipv4() {
+    toggle_option ipv4 "$(tr_msg ipv4_title)" "$(tr_msg ipv4_body_1)" "$(tr_msg ipv4_body_2)"
 }
 
 # Turns an option on, and leaves it alone when it already is.
@@ -1397,7 +1434,7 @@ uninstall_all() {
         unknown+=("default")
     fi
     engine themes-remove "$THEME_DIR" "$(theme_parts_dir)"
-    for name in selector charts logs summary gap notes storage console; do
+    for name in selector charts logs summary gap notes storage console ipv4; do
         state="$(patch_state "$name")"
         if [[ "$state" == "patched" || "$state" == "outdated" ]]; then
             engine revert "$name"
@@ -1572,15 +1609,16 @@ main_menu() {
         printf " %b5)%b %s\n" "${PMX_ORANGE_SOFT}" "${RESET}" "$(tr_msg menu_backups)"
         printf " %b6)%b %s\n" "${PMX_ORANGE_SOFT}" "${RESET}" "$(tr_msg menu_storage)"
         printf " %b7)%b %s\n" "${PMX_ORANGE_SOFT}" "${RESET}" "$(tr_msg menu_console)"
-        printf " %b8)%b %s\n" "${PMX_ORANGE_SOFT}" "${RESET}" "$(tr_msg menu_default)"
-        printf " %b9)%b %s\n" "${PMX_ORANGE_SOFT}" "${RESET}" "$(tr_msg menu_hook_enable)"
-        printf " %b10)%b %s\n" "${PMX_ORANGE_SOFT}" "${RESET}" "$(tr_msg menu_hook_disable)"
-        printf " %b11)%b %s\n" "${PMX_ORANGE_SOFT}" "${RESET}" "$(tr_msg menu_uninstall)"
-        printf " %b12)%b %s\n" "${PMX_ORANGE_SOFT}" "${RESET}" "$(tr_msg menu_language)"
-        printf " %b13)%b %s\n" "${PMX_ORANGE_SOFT}" "${RESET}" "$(tr_msg menu_quit)"
+        printf " %b8)%b %s\n" "${PMX_ORANGE_SOFT}" "${RESET}" "$(tr_msg menu_ipv4)"
+        printf " %b9)%b %s\n" "${PMX_ORANGE_SOFT}" "${RESET}" "$(tr_msg menu_default)"
+        printf " %b10)%b %s\n" "${PMX_ORANGE_SOFT}" "${RESET}" "$(tr_msg menu_hook_enable)"
+        printf " %b11)%b %s\n" "${PMX_ORANGE_SOFT}" "${RESET}" "$(tr_msg menu_hook_disable)"
+        printf " %b12)%b %s\n" "${PMX_ORANGE_SOFT}" "${RESET}" "$(tr_msg menu_uninstall)"
+        printf " %b13)%b %s\n" "${PMX_ORANGE_SOFT}" "${RESET}" "$(tr_msg menu_language)"
+        printf " %b14)%b %s\n" "${PMX_ORANGE_SOFT}" "${RESET}" "$(tr_msg menu_quit)"
         echo
 
-        read -r -p "$(tr_msg choose_option) [1-13]: " choice
+        read -r -p "$(tr_msg choose_option) [1-14]: " choice
         echo
 
         case "$choice" in
@@ -1611,25 +1649,29 @@ main_menu() {
                 pause
                 ;;
             8)
-                menu_action choose_default_theme
+                menu_action toggle_ipv4
                 pause
                 ;;
             9)
-                menu_action enable_hook
+                menu_action choose_default_theme
                 pause
                 ;;
             10)
-                menu_action disable_hook
+                menu_action enable_hook
                 pause
                 ;;
             11)
-                menu_action uninstall_all
+                menu_action disable_hook
                 pause
                 ;;
             12)
-                switch_language
+                menu_action uninstall_all
+                pause
                 ;;
             13)
+                switch_language
+                ;;
+            14)
                 say_info "$(tr_msg bye)"
                 exit 0
                 ;;
@@ -2617,6 +2659,7 @@ run_actions() {
             install) install_themes ;;
             storage-on) enable_option storage toggle_storage ;;
             console-on) enable_option console toggle_console ;;
+            ipv4-on) enable_option ipv4 toggle_ipv4 ;;
             default) choose_default_theme ;;
             hook-on) enable_hook ;;
             hook-off) disable_hook ;;

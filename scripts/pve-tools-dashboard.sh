@@ -35,7 +35,7 @@ RECOMMENDED=(
     "step_scrollback|scrollback|apply=100000"
     "step_tabtitle|tabtitle|apply"
     "step_theme|theme|install"
-    "step_theme_options|theme|storage-on console-on"
+    "step_theme_options|theme|storage-on console-on ipv4-on"
     "step_theme_default|theme|default"
 )
 
@@ -167,8 +167,8 @@ tr_msg() {
         fr:step_theme) echo "Thèmes modernes" ;;
         en:step_theme) echo "Modern themes" ;;
 
-        fr:step_theme_options) echo "Options du thème : tailles en Tio, bouton Démarrer dans la console" ;;
-        en:step_theme_options) echo "Theme options: sizes in TiB, Start button in the console" ;;
+        fr:step_theme_options) echo "Options du thème : tailles en Tio, bouton Démarrer dans la console, IPv4 en premier" ;;
+        en:step_theme_options) echo "Theme options: sizes in TiB, Start button in the console, IPv4 first" ;;
 
         fr:step_theme_default) echo "Thème par défaut (vous le choisissez)" ;;
         en:step_theme_default) echo "Default theme (you choose it)" ;;

@@ -401,6 +401,7 @@ Adds modern themes to the Proxmox VE web interface, picked from the stock **Colo
 * 🖥️ a **default theme for the whole server**, chosen from the menu: every browser that has not picked a theme gets it, the **login page** included
 * 🧩 optional, from its own menu entry: the **Status** block of a storage counts sizes by 1024 like the rest of the interface and Windows (a formatted 4 TB disk shows 3.58 TiB, not 3.94 TB)
 * ▶️ optional, from its own menu entry: brings back the **Start Now** button of the console of a stopped container or VM, hidden behind the terminal since Proxmox VE 9
+* 🌐 optional, from its own menu entry: puts the **IPv4 addresses first** in the status panel of a VM or container and in its **More** window, where the guest often lists its IPv6 ones first
 * 🔎 every change to the Proxmox code is a whole block matched exactly: on an unexpected file the script refuses and touches nothing
 * 🤝 uninstalling takes out only its own changes, so the changes of other scripts in the same files (for example the subscription notice remover) stay in place
 * 🔁 optional **APT hook** that re-applies the changes in place after a package update
@@ -411,7 +412,7 @@ Adds modern themes to the Proxmox VE web interface, picked from the stock **Colo
 #### Good to know
 
 * **Choosing a theme:** click your user name at the top right of the web interface, then **Color Theme**. The choice is stored per browser, like the stock dark theme. The default theme of the server applies to the browsers that made no choice, and to those that pick **Default** in that menu.
-* **What is changed:** 18 theme files are added to `/usr/share/javascript/proxmox-widget-toolkit/themes/`, `proxmoxlib.js` gets the theme entries of the menu and the chart colors, and `pvemanagerlib.js` gets the Logs panel button, the status panel fix (and the storage sizes option when enabled). The console option changes one block of `/usr/share/pve-xtermjs/style.css`.
+* **What is changed:** 18 theme files are added to `/usr/share/javascript/proxmox-widget-toolkit/themes/`, `proxmoxlib.js` gets the theme entries of the menu and the chart colors, and `pvemanagerlib.js` gets the Logs panel button, the status panel fix (and the storage sizes and IPv4 first options when enabled). The console option changes one block of `/usr/share/pve-xtermjs/style.css`.
 * **No restart needed** for the themes: `pveproxy` reads these files on every request. Changing the **default theme of the server** edits one line of `/usr/share/perl5/PVE/Service/pveproxy.pm`, which is only read at startup: the script restarts `pveproxy` then, and the web interface is unreachable for a few seconds.
 * **The browser cache can hide the change.** Proxmox sends no expiry for these files, so a browser may keep the old copy of the menu. Check in a private window, then clear the site data in each browser you use.
 * **Package updates** of `proxmox-widget-toolkit` and `pve-manager` put their files back: the themes stay installed but leave the menu until the script runs again, unless the APT hook is enabled. The same goes for the console option and the `pve-xtermjs` package.
@@ -488,7 +489,7 @@ One menu for all the Proxmox VE host scripts of this repository, instead of runn
   * 🖱️ consoles in a new tab, with the middle click in the resource tree
   * 🌳 nodes opened in the resource tree, and the Logs panel collapsed
   * 🖥️ console scrollback of 100000 lines and console tab titles
-  * 🎨 modern themes with the TiB sizes and the Start button options, then you choose the default theme
+  * 🎨 modern themes with the TiB sizes, Start button and IPv4 first options, then you choose the default theme
 * 🔄 asks once whether all of it is **re-applied automatically after every update**
 * 🔁 two entries turn the automatic re-apply **on for everything in place**, or **off everywhere**
 * 📋 every script stays one entry away: it opens its usual menu, with its restore options
