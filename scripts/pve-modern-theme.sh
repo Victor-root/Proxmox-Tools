@@ -1707,8 +1707,8 @@ a,.x-form-display-field a{color:#c2410c}
 .x-form-trigger-wrap-default{position:relative;border-radius:7px;border-color:rgba(0,0,0,0);overflow:hidden}
 .x-form-trigger-wrap-default::after{content:"";position:absolute;inset:0;border:1px solid #d0d5dd;border-radius:6px;pointer-events:none}
 .x-form-trigger-wrap-focus,.x-form-trigger-wrap-default.x-form-trigger-wrap-focus,.x-form-trigger-wrap-default.x-form-trigger-wrap-invalid{border-color:rgba(0,0,0,0)}
-.x-form-trigger-wrap-default.x-form-trigger-wrap-focus::after{border-color:#e2590b;box-shadow:inset 0 0 0 1px #e2590b}
 .x-form-trigger-wrap-default.x-form-trigger-wrap-invalid::after{border-color:#ef4444}
+.x-form-trigger-wrap-default.x-form-trigger-wrap-focus::after{border-color:#e2590b;box-shadow:inset 0 0 0 1px #e2590b}
 .x-treelist-pve-nav .x-treelist-item-selected>.x-treelist-row::before,.x-tree-panel .x-grid-item-selected .x-grid-cell:first-child::before{content:"";position:absolute;top:4px;bottom:4px;left:0;width:3px;border-radius:3px;background-color:#e2590b}
 .x-tree-panel .x-grid-item-selected,.x-tree-panel .x-grid-item-focused{background-color:rgba(0,0,0,0)}
 .x-tree-panel .x-grid-item-over>table,.x-tree-panel .x-grid-item-over{background-color:rgba(0,0,0,0)}
@@ -2020,8 +2020,8 @@ div.monitor{border-color:#333947}
 .x-form-trigger-wrap-default{position:relative;border-radius:7px;border-color:rgba(0,0,0,0);overflow:hidden}
 .x-form-trigger-wrap-default::after{content:"";position:absolute;inset:0;border:1px solid #333947;border-radius:6px;pointer-events:none}
 .x-form-trigger-wrap-focus,.x-form-trigger-wrap-default.x-form-trigger-wrap-focus,.x-form-trigger-wrap-default.x-form-trigger-wrap-invalid{border-color:rgba(0,0,0,0)}
-.x-form-trigger-wrap-default.x-form-trigger-wrap-focus::after{border-color:#f0690f;box-shadow:inset 0 0 0 1px #f0690f}
 .x-form-trigger-wrap-default.x-form-trigger-wrap-invalid::after{border-color:#ef4444}
+.x-form-trigger-wrap-default.x-form-trigger-wrap-focus::after{border-color:#f0690f;box-shadow:inset 0 0 0 1px #f0690f}
 .x-treelist-pve-nav .x-treelist-item-selected>.x-treelist-row::before,.x-tree-panel .x-grid-item-selected .x-grid-cell:first-child::before{content:"";position:absolute;top:4px;bottom:4px;left:0;width:3px;border-radius:3px;background-color:#f0690f}
 .x-tree-panel .x-grid-item-selected,.x-tree-panel .x-grid-item-focused{background-color:rgba(0,0,0,0)}
 .x-tree-panel .x-grid-item-over>table,.x-tree-panel .x-grid-item-over{background-color:rgba(0,0,0,0)}
