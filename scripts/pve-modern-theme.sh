@@ -1740,7 +1740,7 @@ a,.x-form-display-field a{color:#c2410c}
 .x-toolbar-default{background-color:#fff;border-color:#e4e7ec}
 .x-panel-header-text-default{font-weight:600;color:#1e2330}
 .x-btn{border-radius:7px}
-.x-btn-default-small{box-shadow:0 1px 0 hsla(0,0%,100%,.08) inset,0 2px 6px rgba(226,89,11,.25)}
+.x-btn-default-small:not(.proxmox-inline-button){box-shadow:0 1px 0 hsla(0,0%,100%,.08) inset,0 2px 6px rgba(226,89,11,.25)}
 .x-btn-default-toolbar-small:not(.proxmox-inline-button){background-color:rgba(0,0,0,0);border-color:#d0d5dd}
 .x-btn-default-toolbar-small:not(.proxmox-inline-button).x-btn-over{background-color:#f2f4f7;border-color:#d0d5dd}
 .proxmox-inline-button.x-btn-pressed{background-color:rgba(226,89,11,.1);border-color:#e2590b}
@@ -2053,7 +2053,7 @@ div.monitor{border-color:#333947}
 .x-toolbar-default{background-color:#161a22;border-color:#242833}
 .x-panel-header-text-default{font-weight:600;color:#e0e4eb}
 .x-btn{border-radius:7px}
-.x-btn-default-small{box-shadow:0 1px 0 hsla(0,0%,100%,.08) inset,0 2px 6px rgba(240,105,15,.25)}
+.x-btn-default-small:not(.proxmox-inline-button){box-shadow:0 1px 0 hsla(0,0%,100%,.08) inset,0 2px 6px rgba(240,105,15,.25)}
 .x-btn-default-toolbar-small:not(.proxmox-inline-button){background-color:rgba(0,0,0,0);border-color:#333947}
 .x-btn-default-toolbar-small:not(.proxmox-inline-button).x-btn-over{background-color:#2a2f3c;border-color:#333947}
 .proxmox-inline-button.x-btn-pressed{background-color:rgba(240,105,15,.14);border-color:#f0690f}

@@ -74,7 +74,9 @@
   border-radius: $radius-sm;
 }
 
-.x-btn-default-small {
+// the glow of the accent buttons; the neutral ones of Proxmox (Help, More)
+// carry the same class and would get it around their white face
+.x-btn-default-small:not(.proxmox-inline-button) {
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 2px 6px rgba($primary-color, 0.25);
 }
 
