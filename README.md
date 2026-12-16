@@ -397,7 +397,7 @@ Adds modern themes to the Proxmox VE web interface, picked from the stock **Colo
 * 📈 chart curves in the accent color
 * 🏷️ tags edited in **one rounded bar**: the pills keep their color with a small cross to remove them, round add, cancel and save buttons, and a clean list of suggestions
 * ⬇️ a collapse button at the top right of the bottom **Logs** panel, instead of the small arrow on its splitter
-* 📐 the status panel of a VM or container grows with its content, so the IP list and its **More** button are never cut, with the same space under the last row as above the first one; long **notes** scroll instead of stretching the row
+* 📐 the status panel of a VM or container grows with its content, so the IP list and its **More** button are never cut, with the same space under the last row as above the first one; long **notes** wrap to the width of their panel and scroll instead of stretching the row
 * 🖥️ a **default theme for the whole server**, chosen from the menu: every browser that has not picked a theme gets it, the **login page** included
 * 🧩 optional, from its own menu entry: the **Status** block of a storage counts sizes by 1024 like the rest of the interface and Windows (a formatted 4 TB disk shows 3.58 TiB, not 3.94 TB)
 * ▶️ optional, from its own menu entry: brings back the **Start Now** button of the console of a stopped container or VM, hidden behind the terminal since Proxmox VE 9

@@ -440,3 +440,35 @@ $tag-actions: '.x-box-target:has(> .pve-tag-inline-button) > .x-btn, .proxmox-ta
   flex-wrap: wrap;
   align-items: flex-start;
 }
+
+// Notes wrap to the width of their panel instead of scrolling sideways.
+// ExtJS puts them in a CSS table, which only shrinks with "anywhere":
+// "break-word" leaves long words in the width it measures.
+.pmx-md {
+  overflow-wrap: anywhere;
+
+  // a narrow column would cut short words and numbers in the middle
+  td,
+  th {
+    overflow-wrap: break-word;
+  }
+
+  a,
+  code {
+    overflow-wrap: anywhere;
+  }
+
+  code {
+    white-space: pre-wrap;
+  }
+
+  pre code {
+    box-sizing: border-box;
+    max-width: 100%;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+}
