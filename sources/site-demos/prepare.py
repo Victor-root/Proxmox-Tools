@@ -102,7 +102,7 @@ def build_variants():
     theme = script("pve-modern-theme.sh")
     env = {"PX_FILE": str(out / "proxmoxlib.js"), "PVE_FILE": str(out / "pvemanagerlib.js"),
            "PROXY_FILE": "", "XTERM_FILE": ""}
-    for patch in ("selector", "charts", "logs", "summary", "gap", "notes"):
+    for patch in ("selector", "charts", "logs", "summary", "gap", "notes", "copy"):
         engine(theme, "ENGINE_PY", env, "apply", patch)
     parts = WORK / "theme-parts"
     parts.mkdir(exist_ok=True)

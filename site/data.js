@@ -723,8 +723,8 @@ const SCRIPTS = [
         },
         compat: 'PVE 9.x',
         updated: {
-            en: 'Tags are edited in one rounded bar: real pills with a small cross, round buttons and a cleaner list of suggestions.',
-            fr: 'Les tags se modifient dans une seule barre arrondie : de vraies pastilles avec une petite croix, des boutons ronds et une liste de suggestions plus nette.',
+            en: 'Support for Proxmox VE 9.3, a copy button on the code blocks of the notes, and tags edited in one rounded bar.',
+            fr: 'Compatible avec Proxmox VE 9.3, bouton copier sur les blocs de code des notes, et tags modifiés dans une seule barre arrondie.',
         },
         points: {
             en: [
@@ -745,7 +745,7 @@ const SCRIPTS = [
         touches: {
             files: [
                 { path: '/usr/share/javascript/proxmox-widget-toolkit/themes/theme-modern-*.css', role: { en: '18 theme files added (6 colors, auto, light and dark)', fr: '18 fichiers de thème ajoutés (6 couleurs, auto, clair et sombre)' } },
-                { path: '/usr/share/javascript/proxmox-widget-toolkit/proxmoxlib.js', role: { en: 'theme entries of the Color Theme menu, chart colors read from the theme', fr: 'entrées du menu Thème de couleur, couleurs des graphiques lues dans le thème' } },
+                { path: '/usr/share/javascript/proxmox-widget-toolkit/proxmoxlib.js', role: { en: 'theme entries of the Color Theme menu, chart colors read from the theme, copy button of the notes', fr: 'entrées du menu Thème de couleur, couleurs des graphiques lues dans le thème, bouton copier des notes' } },
                 { path: '/usr/share/pve-manager/js/pvemanagerlib.js', role: { en: 'collapse button of the Logs panel, status panel sized to its content, storage sizes in TiB and IPv4 first when enabled', fr: 'bouton de repli du panneau Journaux, panneau de statut à la taille de son contenu, tailles en Tio et IPv4 en premier si activées' } },
                 { path: '/usr/share/pve-xtermjs/style.css', role: { en: 'Start button of the console of a stopped guest, when enabled', fr: 'bouton Démarrer de la console d’un invité arrêté, si activé' } },
                 { path: '/usr/share/perl5/PVE/Service/pveproxy.pm', role: { en: 'default theme of the server, when one is chosen', fr: 'thème par défaut du serveur, s’il est choisi' } },

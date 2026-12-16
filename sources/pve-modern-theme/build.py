@@ -112,7 +112,7 @@ TOOLS = {
 }
 
 # icons used directly by the SCSS layers
-EXTRA_ICONS = ["cpu", "memory", "arrow-counter-clockwise"]
+EXTRA_ICONS = ["cpu", "memory", "arrow-counter-clockwise", "copy"]
 
 # open shapes (arrows, lists, marks): their duotone fill paints a grey block between the strokes
 NO_FILL = {

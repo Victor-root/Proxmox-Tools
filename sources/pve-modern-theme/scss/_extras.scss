@@ -462,13 +462,78 @@ $tag-actions: '.x-box-target:has(> .pve-tag-inline-button) > .x-btn, .proxmox-ta
     white-space: pre-wrap;
   }
 
+  pre {
+    position: relative;
+  }
+
   pre code {
-    box-sizing: border-box;
-    max-width: 100%;
+    display: block;
+    // room for the copy button, so the text never runs under it
+    padding: 9px 42px 9px 12px;
+    border: 1px solid $border-color;
+    border-radius: $radius-sm;
+    transition: border-color 0.15s;
+  }
+
+  pre:hover code {
+    border-color: rgba($primary-color, 0.55);
   }
 
   img {
     max-width: 100%;
     height: auto;
+  }
+}
+
+// Copy button the script adds to the code blocks of the notes
+.pmt-copy {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: $radius-sm - 1px;
+  background-color: transparent;
+  color: $text-color-inactive;
+  cursor: pointer;
+  opacity: 0.6;
+  transition: color 0.15s, background-color 0.15s, opacity 0.15s, transform 0.1s;
+
+  &::before {
+    content: "";
+    width: 16px;
+    height: 16px;
+    background-color: currentColor;
+    -webkit-mask: $icon-copy center / contain no-repeat;
+    mask: $icon-copy center / contain no-repeat;
+  }
+
+  pre:hover > &,
+  &:focus-visible {
+    color: $primary-color;
+    opacity: 1;
+  }
+
+  &:hover {
+    background-color: $accent-soft;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $primary-color;
+    outline-offset: -1px;
+  }
+
+  &:active {
+    transform: scale(0.92);
+  }
+
+  &.pmt-copied::before {
+    -webkit-mask-image: $icon-check;
+    mask-image: $icon-check;
   }
 }

@@ -170,6 +170,8 @@ tr_msg() {
         fr:status_notes) echo "Notes à la hauteur du panneau de statut" ;;
         en:status_notes) echo "Notes as high as the status panel" ;;
 
+        fr:status_copy) echo "Bouton copier sur les blocs de code des notes" ;;
+        en:status_copy) echo "Copy button on the code blocks of the notes" ;;
         fr:status_storage) echo "Option tailles en Tio" ;;
         en:status_storage) echo "TiB sizes option" ;;
         fr:status_console) echo "Option bouton Démarrer de la console" ;;
@@ -246,8 +248,8 @@ tr_msg() {
         fr:warning_title) echo "AVERTISSEMENT" ;;
         en:warning_title) echo "WARNING" ;;
 
-        fr:warning_body_1) echo "Ce script ajoute 18 fichiers de thème dans ${THEME_DIR} et modifie deux fichiers JavaScript fournis par Proxmox VE : proxmoxlib.js (thèmes dans le menu, couleurs des graphiques) et pvemanagerlib.js (bouton de repli du journal, panneau de statut des VM et conteneurs à la taille de son contenu)." ;;
-        en:warning_body_1) echo "This script adds 18 theme files to ${THEME_DIR} and modifies two JavaScript files provided by Proxmox VE: proxmoxlib.js (themes in the menu, chart colors) and pvemanagerlib.js (log panel collapse button, status panel of VMs and containers sized to its content)." ;;
+        fr:warning_body_1) echo "Ce script ajoute 18 fichiers de thème dans ${THEME_DIR} et modifie deux fichiers JavaScript fournis par Proxmox VE : proxmoxlib.js (thèmes dans le menu, couleurs des graphiques, bouton copier des notes) et pvemanagerlib.js (bouton de repli du journal, panneau de statut des VM et conteneurs à la taille de son contenu)." ;;
+        en:warning_body_1) echo "This script adds 18 theme files to ${THEME_DIR} and modifies two JavaScript files provided by Proxmox VE: proxmoxlib.js (themes in the menu, chart colors, copy button of the notes) and pvemanagerlib.js (log panel collapse button, status panel of VMs and containers sized to its content)." ;;
 
         fr:warning_body_2) echo "Ceci est hors support. Les mises à jour des paquets proxmox-widget-toolkit et pve-manager écrasent ces modifications : les thèmes restent installés mais disparaissent du menu, sauf si la réapplication automatique est activée." ;;
         en:warning_body_2) echo "This is unsupported. Updates of the proxmox-widget-toolkit and pve-manager packages overwrite these changes: the themes stay installed but leave the menu, unless automatic re-apply is enabled." ;;
@@ -700,6 +702,46 @@ NOTES_PATCHED = NOTES_STOCK.replace(
     1,
 )
 
+# A copy button on the code blocks of the notes. It is built in the page, as
+# the sanitized HTML of a note must not be edited as text, and stays hidden
+# outside the Modern themes, which draw it.
+COPY_STOCK = (
+    "        let mdHtml = Proxmox.Markdown.parse(value);\n"
+    "        me.update(mdHtml);\n"
+)
+COPY_PATCHED = COPY_STOCK + (
+    "\n"
+    "        // Modern themes (Proxmox-Tools): copy button on the code blocks\n"
+    "        let addCopyButtons = () =>\n"
+    "            me.body.dom.querySelectorAll('.pmx-md pre').forEach((pre) => {\n"
+    "                let code = pre.querySelector('code') ?? pre;\n"
+    "                let text = code.textContent.replace(/\\n$/, '');\n"
+    "                let button = document.createElement('button');\n"
+    "                button.type = 'button';\n"
+    "                button.className = 'pmt-copy';\n"
+    "                button.hidden = true;\n"
+    "                button.title = gettext('Copy');\n"
+    "                button.setAttribute('aria-label', gettext('Copy'));\n"
+    "                button.addEventListener('dblclick', (event) => event.stopPropagation());\n"
+    "                button.addEventListener('click', async () => {\n"
+    "                    try {\n"
+    "                        await navigator.clipboard.writeText(text);\n"
+    "                        button.classList.add('pmt-copied');\n"
+    "                        setTimeout(() => button.classList.remove('pmt-copied'), 1500);\n"
+    "                    } catch {\n"
+    "                        // no clipboard access: leave the text selected, ready for Ctrl+C\n"
+    "                        window.getSelection().selectAllChildren(code);\n"
+    "                    }\n"
+    "                });\n"
+    "                pre.append(button);\n"
+    "            });\n"
+    "        if (me.rendered) {\n"
+    "            addCopyButtons();\n"
+    "        } else {\n"
+    "            me.on('afterrender', addCopyButtons, me, { single: true });\n"
+    "        }\n"
+)
+
 # pve-xtermjs puts the "Start Now" dialog of a stopped guest in a fixed overlay
 # placed before the terminal, without a z-index; the positioned layers of
 # xterm.js 5.5 and later are painted over it and catch its clicks. Raising the
@@ -770,6 +812,7 @@ PATCHES = {
     "summary": ("PVE_FILE", SUMMARY_STOCK, SUMMARY_PATCHED),
     "gap": ("PVE_FILE", GAP_STOCK, GAP_PATCHED),
     "notes": ("PVE_FILE", NOTES_STOCK, NOTES_PATCHED),
+    "copy": ("PX_FILE", COPY_STOCK, COPY_PATCHED),
     "storage": ("PVE_FILE", STORAGE_STOCK, STORAGE_PATCHED),
     "console": ("XTERM_FILE", CONSOLE_STOCK, CONSOLE_PATCHED),
     "ipv4": ("PVE_FILE", IPV4_STOCK, IPV4_PATCHED),
@@ -1054,7 +1097,7 @@ default_state() {
 
 applied_patches() {
     local name default
-    for name in selector charts logs summary gap notes storage console ipv4; do
+    for name in selector charts logs summary gap notes copy storage console ipv4; do
         if [[ "$(patch_state "$name")" == "patched" ]]; then
             echo "$name"
         fi
@@ -1137,6 +1180,7 @@ patch_label() {
         summary) tr_msg status_summary ;;
         gap) tr_msg status_gap ;;
         notes) tr_msg status_notes ;;
+        copy) tr_msg status_copy ;;
         storage) tr_msg status_storage ;;
         console) tr_msg status_console ;;
         ipv4) tr_msg status_ipv4 ;;
@@ -1206,6 +1250,7 @@ show_status() {
         "$(tr_msg status_summary): ${BOLD}$(state_label "$(patch_state summary)")" \
         "$(tr_msg status_gap): ${BOLD}$(state_label "$(patch_state gap)")" \
         "$(tr_msg status_notes): ${BOLD}$(state_label "$(patch_state notes)")" \
+        "$(tr_msg status_copy): ${BOLD}$(state_label "$(patch_state copy)")" \
         "$(tr_msg status_storage): ${BOLD}$(state_label "$(patch_state storage)")" \
         "$(tr_msg status_console): ${BOLD}$(state_label "$(patch_state console)")" \
         "$(tr_msg status_ipv4): ${BOLD}$(state_label "$(patch_state ipv4)")" \
@@ -1230,7 +1275,7 @@ show_warning_and_confirm() {
 install_themes() {
     local name state backup_dir all_patched=1
 
-    for name in selector charts logs summary gap notes; do
+    for name in selector charts logs summary gap notes copy; do
         state="$(patch_state "$name")"
         if [[ "$state" == "unknown" ]]; then
             say_err "$(tr_msg incompatible)"
@@ -1254,14 +1299,14 @@ install_themes() {
     say_info "$(tr_msg backup_created): ${PMX_CYAN}${backup_dir}${RESET}"
 
     engine themes-write "$THEME_DIR" "$(theme_parts_dir)"
-    for name in selector charts logs summary gap notes; do
+    for name in selector charts logs summary gap notes copy; do
         state="$(patch_state "$name")"
         if [[ "$state" == "stock" || "$state" == "outdated" ]]; then
             engine apply "$name"
         fi
     done
 
-    for name in selector charts logs summary gap notes; do
+    for name in selector charts logs summary gap notes copy; do
         state="$(patch_state "$name")"
         if [[ "$state" != "patched" && "$state" != "native" ]]; then
             say_err "$(tr_msg install_failed)"
@@ -1456,7 +1501,7 @@ uninstall_all() {
         unknown+=("default")
     fi
     engine themes-remove "$THEME_DIR" "$(theme_parts_dir)"
-    for name in selector charts logs summary gap notes storage console ipv4; do
+    for name in selector charts logs summary gap notes copy storage console ipv4; do
         state="$(patch_state "$name")"
         if [[ "$state" == "patched" || "$state" == "outdated" ]]; then
             engine revert "$name"
@@ -2362,8 +2407,17 @@ body>.x-mask{background-color:rgba(16,24,40,.25);backdrop-filter:blur(3px)}
 .pmx-md td,.pmx-md th{overflow-wrap:break-word}
 .pmx-md a,.pmx-md code{overflow-wrap:anywhere}
 .pmx-md code{white-space:pre-wrap}
-.pmx-md pre code{box-sizing:border-box;max-width:100%}
+.pmx-md pre{position:relative}
+.pmx-md pre code{display:block;padding:9px 42px 9px 12px;border:1px solid #d0d5dd;border-radius:7px;transition:border-color .15s}
+.pmx-md pre:hover code{border-color:rgba(226,89,11,.55)}
 .pmx-md img{max-width:100%;height:auto}
+.pmt-copy{position:absolute;top:5px;right:5px;display:flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;border:0;border-radius:6px;background-color:rgba(0,0,0,0);color:#667085;cursor:pointer;opacity:.6;transition:color .15s,background-color .15s,opacity .15s,transform .1s}
+.pmt-copy::before{content:"";width:16px;height:16px;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='12 12 232 232' fill='%23000'%3E%3Cpath d='M216,40V168H168V88H88V40Z' opacity='0.4'/%3E%3Cpath d='M216,28H88A12,12,0,0,0,76,40V76H40A12,12,0,0,0,28,88V216a12,12,0,0,0,12,12H168a12,12,0,0,0,12-12V180h36a12,12,0,0,0,12-12V40A12,12,0,0,0,216,28ZM156,204H52V100H156Zm48-48H180V88a12,12,0,0,0-12-12H100V52H204Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='12 12 232 232' fill='%23000'%3E%3Cpath d='M216,40V168H168V88H88V40Z' opacity='0.4'/%3E%3Cpath d='M216,28H88A12,12,0,0,0,76,40V76H40A12,12,0,0,0,28,88V216a12,12,0,0,0,12,12H168a12,12,0,0,0,12-12V180h36a12,12,0,0,0,12-12V40A12,12,0,0,0,216,28ZM156,204H52V100H156Zm48-48H180V88a12,12,0,0,0-12-12H100V52H204Z'/%3E%3C/svg%3E") center/contain no-repeat}
+pre:hover>.pmt-copy,.pmt-copy:focus-visible{color:#e2590b;opacity:1}
+.pmt-copy:hover{background-color:rgba(226,89,11,.1)}
+.pmt-copy:focus-visible{outline:2px solid #e2590b;outline-offset:-1px}
+.pmt-copy:active{transform:scale(0.92)}
+.pmt-copy.pmt-copied::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='12 12 232 232' fill='%23000'%3E%3Cpath d='M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='12 12 232 232' fill='%23000'%3E%3Cpath d='M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z'/%3E%3C/svg%3E")}
 .x-border-layout-ct>.x-panel>.x-panel-bodyWrap>.x-tab-bar-default,.x-toolbar-default:has(>.x-box-inner .x-panel-header-text-default),.x-window-header-default,.x-panel-header-default{background-color:#fff;background-image:linear-gradient(rgba(226, 89, 11, 0.1), rgba(226, 89, 11, 0.1));border-color:rgba(226,89,11,.25)}
 .x-tool{isolation:isolate}
 .x-tool::before{content:"";position:absolute;inset:-4px;z-index:-1;border-radius:6px;transition:background-color .15s}
@@ -2465,8 +2519,17 @@ body>.x-mask{background-color:rgba(5,7,12,.55);backdrop-filter:blur(3px)}
 .pmx-md td,.pmx-md th{overflow-wrap:break-word}
 .pmx-md a,.pmx-md code{overflow-wrap:anywhere}
 .pmx-md code{white-space:pre-wrap}
-.pmx-md pre code{box-sizing:border-box;max-width:100%}
+.pmx-md pre{position:relative}
+.pmx-md pre code{display:block;padding:9px 42px 9px 12px;border:1px solid #333947;border-radius:7px;transition:border-color .15s}
+.pmx-md pre:hover code{border-color:rgba(240,105,15,.55)}
 .pmx-md img{max-width:100%;height:auto}
+.pmt-copy{position:absolute;top:5px;right:5px;display:flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;border:0;border-radius:6px;background-color:rgba(0,0,0,0);color:#8790a1;cursor:pointer;opacity:.6;transition:color .15s,background-color .15s,opacity .15s,transform .1s}
+.pmt-copy::before{content:"";width:16px;height:16px;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='12 12 232 232' fill='%23000'%3E%3Cpath d='M216,40V168H168V88H88V40Z' opacity='0.4'/%3E%3Cpath d='M216,28H88A12,12,0,0,0,76,40V76H40A12,12,0,0,0,28,88V216a12,12,0,0,0,12,12H168a12,12,0,0,0,12-12V180h36a12,12,0,0,0,12-12V40A12,12,0,0,0,216,28ZM156,204H52V100H156Zm48-48H180V88a12,12,0,0,0-12-12H100V52H204Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='12 12 232 232' fill='%23000'%3E%3Cpath d='M216,40V168H168V88H88V40Z' opacity='0.4'/%3E%3Cpath d='M216,28H88A12,12,0,0,0,76,40V76H40A12,12,0,0,0,28,88V216a12,12,0,0,0,12,12H168a12,12,0,0,0,12-12V180h36a12,12,0,0,0,12-12V40A12,12,0,0,0,216,28ZM156,204H52V100H156Zm48-48H180V88a12,12,0,0,0-12-12H100V52H204Z'/%3E%3C/svg%3E") center/contain no-repeat}
+pre:hover>.pmt-copy,.pmt-copy:focus-visible{color:#f0690f;opacity:1}
+.pmt-copy:hover{background-color:rgba(240,105,15,.14)}
+.pmt-copy:focus-visible{outline:2px solid #f0690f;outline-offset:-1px}
+.pmt-copy:active{transform:scale(0.92)}
+.pmt-copy.pmt-copied::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='12 12 232 232' fill='%23000'%3E%3Cpath d='M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='12 12 232 232' fill='%23000'%3E%3Cpath d='M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z'/%3E%3C/svg%3E")}
 .x-border-layout-ct>.x-panel>.x-panel-bodyWrap>.x-tab-bar-default,.x-toolbar-default:has(>.x-box-inner .x-panel-header-text-default),.x-window-header-default,.x-panel-header-default{background-color:#161a22;background-image:linear-gradient(rgba(240, 105, 15, 0.14), rgba(240, 105, 15, 0.14));border-color:rgba(240,105,15,.25)}
 .x-tool{isolation:isolate}
 .x-tool::before{content:"";position:absolute;inset:-4px;z-index:-1;border-radius:6px;transition:background-color .15s}
