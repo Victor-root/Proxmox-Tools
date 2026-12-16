@@ -175,6 +175,9 @@ tr_msg() {
 
         fr:status_fold) echo "Repli du panneau de statut vers la gauche" ;;
         en:status_fold) echo "Status panel folding to the left" ;;
+
+        fr:status_enlarge) echo "Bouton agrandir des notes" ;;
+        en:status_enlarge) echo "Enlarge button of the notes" ;;
         fr:status_storage) echo "Option tailles en Tio" ;;
         en:status_storage) echo "TiB sizes option" ;;
         fr:status_console) echo "Option bouton Démarrer de la console" ;;
@@ -251,8 +254,8 @@ tr_msg() {
         fr:warning_title) echo "AVERTISSEMENT" ;;
         en:warning_title) echo "WARNING" ;;
 
-        fr:warning_body_1) echo "Ce script ajoute 18 fichiers de thème dans ${THEME_DIR} et modifie deux fichiers JavaScript fournis par Proxmox VE : proxmoxlib.js (thèmes dans le menu, couleurs des graphiques, bouton copier des notes) et pvemanagerlib.js (bouton de repli du journal, panneau de statut des VM et conteneurs à la taille de son contenu et repliable)." ;;
-        en:warning_body_1) echo "This script adds 18 theme files to ${THEME_DIR} and modifies two JavaScript files provided by Proxmox VE: proxmoxlib.js (themes in the menu, chart colors, copy button of the notes) and pvemanagerlib.js (log panel collapse button, status panel of VMs and containers sized to its content and collapsible)." ;;
+        fr:warning_body_1) echo "Ce script ajoute 18 fichiers de thème dans ${THEME_DIR} et modifie deux fichiers JavaScript fournis par Proxmox VE : proxmoxlib.js (thèmes dans le menu, couleurs des graphiques, bouton copier des notes) et pvemanagerlib.js (bouton de repli du journal, panneau de statut des VM et conteneurs à la taille de son contenu et repliable, bouton agrandir des notes)." ;;
+        en:warning_body_1) echo "This script adds 18 theme files to ${THEME_DIR} and modifies two JavaScript files provided by Proxmox VE: proxmoxlib.js (themes in the menu, chart colors, copy button of the notes) and pvemanagerlib.js (log panel collapse button, status panel of VMs and containers sized to its content and collapsible, enlarge button of the notes)." ;;
 
         fr:warning_body_2) echo "Ceci est hors support. Les mises à jour des paquets proxmox-widget-toolkit et pve-manager écrasent ces modifications : les thèmes restent installés mais disparaissent du menu, sauf si la réapplication automatique est activée." ;;
         en:warning_body_2) echo "This is unsupported. Updates of the proxmox-widget-toolkit and pve-manager packages overwrite these changes: the themes stay installed but leave the menu, unless automatic re-apply is enabled." ;;
@@ -725,6 +728,143 @@ FOLD_PATCHED = FOLD_STOCK + (
     "\n"
 )
 
+# The notes get a button that grows them over the whole summary and back. The
+# panel itself moves, so that its editor and its content follow.
+ENLARGE_STOCK = (
+    "            me.on('destroy', rrdstore.stopUpdate);\n"
+    "        }\n"
+    "        me.mon(sp, 'statechange', function (provider, key, value) {\n"
+)
+ENLARGE_PATCHED = ENLARGE_STOCK.replace(
+    "        }\n",
+    "        }\n"
+    "\n"
+    "        // Modern themes (Proxmox-Tools): the notes can grow over the whole page\n"
+    "        if (!template) {\n"
+    "            let notes = me.down('#notesview');\n"
+    "            let row = notes.ownerCt;\n"
+    "            let [enlarge, reduce] =\n"
+    "                Proxmox.defaultLang === 'fr' ? ['Agrandir', 'Réduire'] : ['Enlarge', 'Reduce'];\n"
+    "            let margin = 10;\n"
+    "            let sheet, holder, tool;\n"
+    "            let moving = false;\n"
+    "            let others = () => [...me.el.dom.children].filter((dom) => dom !== sheet.el.dom);\n"
+    "\n"
+    "            // Only what is drawn moves: the notes already have their full size, and\n"
+    "            // are cut down to the place they leave in the row or go back to.\n"
+    "            let animate = async function (growing) {\n"
+    "                let page = sheet.el.dom.getBoundingClientRect();\n"
+    "                let place = holder.el.dom.getBoundingClientRect();\n"
+    "                let right = page.width - 2 * margin - place.width;\n"
+    "                let bottom = page.height - 2 * margin - place.height;\n"
+    "                let x = place.left - page.left - margin;\n"
+    "                let y = place.top - page.top - margin;\n"
+    "                let reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;\n"
+    "                let run = (dom, inRow, inPage) =>\n"
+    "                    dom.animate(growing ? [inRow, inPage] : [inPage, inRow], {\n"
+    "                        duration: reduced ? 0 : 320,\n"
+    "                        easing: 'cubic-bezier(0.3, 0, 0.1, 1)',\n"
+    "                        fill: 'both',\n"
+    "                    });\n"
+    "                let runs = [\n"
+    "                    run(\n"
+    "                        sheet.el.dom,\n"
+    "                        {\n"
+    "                            transform: `translate(${x}px, ${y}px)`,\n"
+    "                            clipPath: `inset(${margin}px ${right + margin}px ${bottom + margin}px ${margin}px round 10px)`,\n"
+    "                        },\n"
+    "                        { transform: 'translate(0, 0)', clipPath: `inset(${margin}px round 10px)` },\n"
+    "                    ),\n"
+    "                    ...others().map((dom) => run(dom, { opacity: 1 }, { opacity: 0 })),\n"
+    "                    ...notes.header\n"
+    "                        .query('tool')\n"
+    "                        .map((item) =>\n"
+    "                            run(\n"
+    "                                item.el.dom,\n"
+    "                                { transform: `translateX(${-right}px)` },\n"
+    "                                { transform: 'translateX(0)' },\n"
+    "                            ),\n"
+    "                        ),\n"
+    "                ];\n"
+    "                if (!growing) {\n"
+    "                    runs.push(run(notes.body.dom, { opacity: 0 }, { opacity: 1 }));\n"
+    "                }\n"
+    "                await Promise.all(runs.map((item) => item.finished));\n"
+    "                return runs;\n"
+    "            };\n"
+    "            let moveNotes = function (target, leaving) {\n"
+    "                let scroll = notes.body.dom.scrollTop;\n"
+    "                Ext.suspendLayouts();\n"
+    "                target.add(notes);\n"
+    "                row[leaving ? 'add' : 'remove'](holder);\n"
+    "                Ext.resumeLayouts(true);\n"
+    "                notes.body.dom.scrollTop = scroll;\n"
+    "            };\n"
+    "            let toggle = async function () {\n"
+    "                if (moving) {\n"
+    "                    return;\n"
+    "                }\n"
+    "                moving = true;\n"
+    "                let growing = !sheet;\n"
+    "                if (growing) {\n"
+    "                    holder = Ext.create('Ext.Component', {\n"
+    "                        flex: 1,\n"
+    "                        margin: '0 0 0 5',\n"
+    "                        height: notes.getHeight(),\n"
+    "                    });\n"
+    "                    sheet = Ext.create('Ext.container.Container', {\n"
+    "                        renderTo: me.el,\n"
+    "                        layout: 'fit',\n"
+    "                        padding: `${margin} ${margin} ${margin} ${margin - 5}`,\n"
+    "                        style: { position: 'absolute', top: 0, left: 0, zIndex: 1, outline: 'none' },\n"
+    "                        width: me.getWidth(),\n"
+    "                        height: me.getHeight(),\n"
+    "                    });\n"
+    "                    sheet.el.dom.tabIndex = -1;\n"
+    "                    sheet.el.on('keydown', (event) => event.getKey() === event.ESC && toggle());\n"
+    "                    moveNotes(sheet, true);\n"
+    "                    notes.collapseTool.hide();\n"
+    "                    sheet.el.dom.focus();\n"
+    "                }\n"
+    "                let runs = await animate(growing);\n"
+    "                if (me.destroyed) {\n"
+    "                    return;\n"
+    "                }\n"
+    "                others().forEach((dom) => {\n"
+    "                    dom.inert = growing;\n"
+    "                    dom.style.opacity = growing ? 0 : '';\n"
+    "                });\n"
+    "                if (!growing) {\n"
+    "                    moveNotes(row, false);\n"
+    "                    notes.collapseTool.show();\n"
+    "                    sheet = Ext.destroy(sheet);\n"
+    "                }\n"
+    "                tool.setType(growing ? 'restore' : 'maximize');\n"
+    "                tool.setTooltip(growing ? reduce : enlarge);\n"
+    "                runs.forEach((item) => item.cancel());\n"
+    "                if (!growing) {\n"
+    "                    // its lines break elsewhere now\n"
+    "                    notes.body.dom.animate([{ opacity: 0 }, { opacity: 1 }], 160);\n"
+    "                }\n"
+    "                moving = false;\n"
+    "            };\n"
+    "            // a new array: the list of tools is shared by every notes panel\n"
+    "            notes.tools = [\n"
+    "                ...notes.tools,\n"
+    "                {\n"
+    "                    type: 'maximize',\n"
+    "                    tooltip: enlarge,\n"
+    "                    callback: toggle,\n"
+    "                    listeners: { afterrender: (item) => (tool = item) },\n"
+    "                },\n"
+    "            ];\n"
+    "            notes.on('beforecollapse', () => !sheet);\n"
+    "            me.on('resize', (_panel, width, height) => sheet?.setSize(width, height));\n"
+    "            me.on('beforedestroy', () => Ext.destroy(sheet));\n"
+    "        }\n",
+    1,
+)
+
 # A copy button on the code blocks of the notes. It is built in the page, as
 # the sanitized HTML of a note must not be edited as text, and stays hidden
 # outside the Modern themes, which draw it.
@@ -837,6 +977,7 @@ PATCHES = {
     "notes": ("PVE_FILE", NOTES_STOCK, NOTES_PATCHED),
     "copy": ("PX_FILE", COPY_STOCK, COPY_PATCHED),
     "fold": ("PVE_FILE", FOLD_STOCK, FOLD_PATCHED),
+    "enlarge": ("PVE_FILE", ENLARGE_STOCK, ENLARGE_PATCHED),
     "storage": ("PVE_FILE", STORAGE_STOCK, STORAGE_PATCHED),
     "console": ("XTERM_FILE", CONSOLE_STOCK, CONSOLE_PATCHED),
     "ipv4": ("PVE_FILE", IPV4_STOCK, IPV4_PATCHED),
@@ -1121,7 +1262,7 @@ default_state() {
 
 applied_patches() {
     local name default
-    for name in selector charts logs summary gap notes copy fold storage console ipv4; do
+    for name in selector charts logs summary gap notes copy fold enlarge storage console ipv4; do
         if [[ "$(patch_state "$name")" == "patched" ]]; then
             echo "$name"
         fi
@@ -1206,6 +1347,7 @@ patch_label() {
         notes) tr_msg status_notes ;;
         copy) tr_msg status_copy ;;
         fold) tr_msg status_fold ;;
+        enlarge) tr_msg status_enlarge ;;
         storage) tr_msg status_storage ;;
         console) tr_msg status_console ;;
         ipv4) tr_msg status_ipv4 ;;
@@ -1277,6 +1419,7 @@ show_status() {
         "$(tr_msg status_notes): ${BOLD}$(state_label "$(patch_state notes)")" \
         "$(tr_msg status_copy): ${BOLD}$(state_label "$(patch_state copy)")" \
         "$(tr_msg status_fold): ${BOLD}$(state_label "$(patch_state fold)")" \
+        "$(tr_msg status_enlarge): ${BOLD}$(state_label "$(patch_state enlarge)")" \
         "$(tr_msg status_storage): ${BOLD}$(state_label "$(patch_state storage)")" \
         "$(tr_msg status_console): ${BOLD}$(state_label "$(patch_state console)")" \
         "$(tr_msg status_ipv4): ${BOLD}$(state_label "$(patch_state ipv4)")" \
@@ -1301,7 +1444,7 @@ show_warning_and_confirm() {
 install_themes() {
     local name state backup_dir all_patched=1
 
-    for name in selector charts logs summary gap notes copy fold; do
+    for name in selector charts logs summary gap notes copy fold enlarge; do
         state="$(patch_state "$name")"
         if [[ "$state" == "unknown" ]]; then
             say_err "$(tr_msg incompatible)"
@@ -1325,14 +1468,14 @@ install_themes() {
     say_info "$(tr_msg backup_created): ${PMX_CYAN}${backup_dir}${RESET}"
 
     engine themes-write "$THEME_DIR" "$(theme_parts_dir)"
-    for name in selector charts logs summary gap notes copy fold; do
+    for name in selector charts logs summary gap notes copy fold enlarge; do
         state="$(patch_state "$name")"
         if [[ "$state" == "stock" || "$state" == "outdated" ]]; then
             engine apply "$name"
         fi
     done
 
-    for name in selector charts logs summary gap notes copy fold; do
+    for name in selector charts logs summary gap notes copy fold enlarge; do
         state="$(patch_state "$name")"
         if [[ "$state" != "patched" && "$state" != "native" ]]; then
             say_err "$(tr_msg install_failed)"
@@ -1527,7 +1670,7 @@ uninstall_all() {
         unknown+=("default")
     fi
     engine themes-remove "$THEME_DIR" "$(theme_parts_dir)"
-    for name in selector charts logs summary gap notes copy fold storage console ipv4; do
+    for name in selector charts logs summary gap notes copy fold enlarge storage console ipv4; do
         state="$(patch_state "$name")"
         if [[ "$state" == "patched" || "$state" == "outdated" ]]; then
             engine revert "$name"
