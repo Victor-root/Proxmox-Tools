@@ -77,24 +77,26 @@ BASE_ACCENT = "orange"
 # Font Awesome 4.7 class -> Phosphor icon
 ICONS = {
     "address-book-o": "address-book", "bar-chart": "chart-bar", "bars": "list", "bell-o": "bell",
-    "bolt": "lightning", "book": "book-open", "building": "hard-drives", "certificate": "certificate",
+    "bolt": "lightning", "book": "book-open", "bullseye": "target", "building": "hard-drives", "certificate": "certificate",
     "check": "check", "chevron-right": "caret-right", "clock-o": "clock", "cloud": "cloud",
     "cogs": "sliders-horizontal", "gears": "sliders-horizontal", "comments-o": "chats-circle", "cube": "cube",
+    "cubes": "stack",
     "database": "database", "desktop": "desktop", "ellipsis-v": "dots-three-vertical",
+    "eraser": "eraser",
     "exchange": "arrows-left-right", "external-link": "arrow-square-out", "eye": "eye", "file-o": "file",
     "files-o": "files", "floppy-o": "floppy-disk", "folder": "folder", "folder-o": "folder", "gear": "gear-six",
     "globe": "globe", "group": "users", "users": "users", "hdd-o": "hard-drive", "heartbeat": "heartbeat",
     "history": "clock-counter-clockwise", "info": "info", "key": "key", "list": "list-dashes",
-    "list-alt": "list-bullets", "list-ol": "list-numbers", "lock": "lock-simple", "male": "user",
+    "list-alt": "list-bullets", "list-ol": "list-numbers", "lock": "lock-simple", "magic": "magic-wand", "male": "user",
     "map": "map-trifold", "map-signs": "path", "microchip": "cpu", "minus-square": "minus-square",
     "network-wired": "network", "pencil": "pencil-simple", "pencil-square-o": "pencil-simple-line",
-    "play": "play", "plus": "plus", "power-off": "power", "question-circle": "question",
+    "play": "play", "plug": "plug", "plus": "plus", "power-off": "power", "question-circle": "question",
     "refresh": "arrows-clockwise", "retweet": "repeat", "road": "path", "search": "magnifying-glass",
     "send-o": "paper-plane-tilt", "server": "buildings", "shield": "shield", "sitemap": "tree-structure",
     "square": "square", "square-o": "square-half", "sticky-note-o": "note", "support": "lifebuoy",
     "tags": "tag", "tasks": "list-checks", "terminal": "terminal-window", "th": "network",
     "th-large": "squares-four", "times": "x", "tv": "monitor", "undo": "arrow-clockwise",
-    "unlock": "lock-simple-open", "user": "user", "user-o": "user",
+    "unlock": "lock-simple-open", "user": "user", "user-o": "user", "wrench": "wrench",
 }
 
 # ExtJS tool (window and panel header button) -> Phosphor icon, replacing the crisp sprite images

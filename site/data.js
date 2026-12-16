@@ -714,8 +714,8 @@ const SCRIPTS = [
             fr: 'Thème moderne',
         },
         tagline: {
-            en: 'Modern themes for the web interface, 5 colors in light, dark and auto, picked from the Color Theme menu.',
-            fr: 'Des thèmes modernes pour l’interface web, 5 couleurs en clair, sombre et auto, à choisir dans le menu Thème de couleur.',
+            en: 'Modern themes for the web interface, 6 colors in light, dark and auto, picked from the Color Theme menu.',
+            fr: 'Des thèmes modernes pour l’interface web, 6 couleurs en clair, sombre et auto, à choisir dans le menu Thème de couleur.',
         },
         runsOn: {
             en: 'Proxmox VE host, as root',

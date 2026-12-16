@@ -40,7 +40,8 @@ $on-title: $highlighted-text-alt;
   }
 }
 
-// Proxmox only uses two Font Awesome glyph tools: edit notes (panel header) and reset form (edit window header)
+// Proxmox uses three Font Awesome glyph tools: edit notes and, since 9.3, guest identity (panel headers), and reset form
+// (edit window header)
 .x-tool .x-tool-tool-el:not(.x-tool-img) {
   font-size: 0;
   background-color: currentColor;
@@ -50,6 +51,10 @@ $on-title: $highlighted-text-alt;
 
 .x-panel-header .x-tool .x-tool-tool-el:not(.x-tool-img) {
   --modern-icon: #{$icon-pencil-simple-line};
+}
+
+.x-panel-header .x-tool[id^="pveGuestIdentityTool-"] .x-tool-tool-el:not(.x-tool-img) {
+  --modern-icon: #{$icon-info};
 }
 
 .x-window-header .x-tool .x-tool-tool-el:not(.x-tool-img) {
