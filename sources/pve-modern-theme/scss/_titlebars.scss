@@ -86,6 +86,32 @@ $on-title: $highlighted-text-alt;
   font-weight: 600;
 }
 
+// The summary of a guest has its name and uptime at the left, its OS at the right. They stay on one
+// line next to the header tools: when room is short the OS
+// keeps only its logo, then the uptime is cut
+.x-title-text:has(> .left-aligned) {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+
+  > div {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // a name that does not fit wraps under the logo, out of the single line shown
+  > .right-aligned {
+    display: flex;
+    flex-flow: row wrap;
+    flex-shrink: 100000;
+    justify-content: flex-end;
+    min-inline-size: 1.3em;
+    max-block-size: 1lh;
+  }
+}
+
 // Title bars carry their own rounded corners: ExtJS positions headers absolutely, and a statically
 // positioned panel does not clip them with overflow alone
 .x-panel-header-default {

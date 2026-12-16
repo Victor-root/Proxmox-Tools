@@ -172,6 +172,9 @@ tr_msg() {
 
         fr:status_copy) echo "Bouton copier sur les blocs de code des notes" ;;
         en:status_copy) echo "Copy button on the code blocks of the notes" ;;
+
+        fr:status_fold) echo "Repli du panneau de statut vers la gauche" ;;
+        en:status_fold) echo "Status panel folding to the left" ;;
         fr:status_storage) echo "Option tailles en Tio" ;;
         en:status_storage) echo "TiB sizes option" ;;
         fr:status_console) echo "Option bouton Démarrer de la console" ;;
@@ -248,8 +251,8 @@ tr_msg() {
         fr:warning_title) echo "AVERTISSEMENT" ;;
         en:warning_title) echo "WARNING" ;;
 
-        fr:warning_body_1) echo "Ce script ajoute 18 fichiers de thème dans ${THEME_DIR} et modifie deux fichiers JavaScript fournis par Proxmox VE : proxmoxlib.js (thèmes dans le menu, couleurs des graphiques, bouton copier des notes) et pvemanagerlib.js (bouton de repli du journal, panneau de statut des VM et conteneurs à la taille de son contenu)." ;;
-        en:warning_body_1) echo "This script adds 18 theme files to ${THEME_DIR} and modifies two JavaScript files provided by Proxmox VE: proxmoxlib.js (themes in the menu, chart colors, copy button of the notes) and pvemanagerlib.js (log panel collapse button, status panel of VMs and containers sized to its content)." ;;
+        fr:warning_body_1) echo "Ce script ajoute 18 fichiers de thème dans ${THEME_DIR} et modifie deux fichiers JavaScript fournis par Proxmox VE : proxmoxlib.js (thèmes dans le menu, couleurs des graphiques, bouton copier des notes) et pvemanagerlib.js (bouton de repli du journal, panneau de statut des VM et conteneurs à la taille de son contenu et repliable)." ;;
+        en:warning_body_1) echo "This script adds 18 theme files to ${THEME_DIR} and modifies two JavaScript files provided by Proxmox VE: proxmoxlib.js (themes in the menu, chart colors, copy button of the notes) and pvemanagerlib.js (log panel collapse button, status panel of VMs and containers sized to its content and collapsible)." ;;
 
         fr:warning_body_2) echo "Ceci est hors support. Les mises à jour des paquets proxmox-widget-toolkit et pve-manager écrasent ces modifications : les thèmes restent installés mais disparaissent du menu, sauf si la réapplication automatique est activée." ;;
         en:warning_body_2) echo "This is unsupported. Updates of the proxmox-widget-toolkit and pve-manager packages overwrite these changes: the themes stay installed but leave the menu, unless automatic re-apply is enabled." ;;
@@ -702,6 +705,26 @@ NOTES_PATCHED = NOTES_STOCK.replace(
     1,
 )
 
+# The notes panel folds towards the right, the status panel next to it does not
+# fold at all. It gets the same arrow, towards the left; folding one panel opens
+# the other, so that the row is never left empty.
+FOLD_STOCK = (
+    "        me.callParent();\n"
+    "        if (!template) {\n"
+    "            rrdstore.startUpdate();\n"
+)
+FOLD_PATCHED = FOLD_STOCK + (
+    "\n"
+    "            // Modern themes (Proxmox-Tools): the status panel folds, like the notes\n"
+    "            let status = me.down('#gueststatus');\n"
+    "            let notes = me.down('#notesview');\n"
+    "            Ext.apply(status, { animCollapse: false, collapseFirst: false, collapseDirection: 'left' });\n"
+    "            status.setCollapsible(true);\n"
+    "            status.on('beforecollapse', () => void notes.expand());\n"
+    "            notes.on('beforecollapse', () => void status.expand());\n"
+    "\n"
+)
+
 # A copy button on the code blocks of the notes. It is built in the page, as
 # the sanitized HTML of a note must not be edited as text, and stays hidden
 # outside the Modern themes, which draw it.
@@ -813,6 +836,7 @@ PATCHES = {
     "gap": ("PVE_FILE", GAP_STOCK, GAP_PATCHED),
     "notes": ("PVE_FILE", NOTES_STOCK, NOTES_PATCHED),
     "copy": ("PX_FILE", COPY_STOCK, COPY_PATCHED),
+    "fold": ("PVE_FILE", FOLD_STOCK, FOLD_PATCHED),
     "storage": ("PVE_FILE", STORAGE_STOCK, STORAGE_PATCHED),
     "console": ("XTERM_FILE", CONSOLE_STOCK, CONSOLE_PATCHED),
     "ipv4": ("PVE_FILE", IPV4_STOCK, IPV4_PATCHED),
@@ -1097,7 +1121,7 @@ default_state() {
 
 applied_patches() {
     local name default
-    for name in selector charts logs summary gap notes copy storage console ipv4; do
+    for name in selector charts logs summary gap notes copy fold storage console ipv4; do
         if [[ "$(patch_state "$name")" == "patched" ]]; then
             echo "$name"
         fi
@@ -1181,6 +1205,7 @@ patch_label() {
         gap) tr_msg status_gap ;;
         notes) tr_msg status_notes ;;
         copy) tr_msg status_copy ;;
+        fold) tr_msg status_fold ;;
         storage) tr_msg status_storage ;;
         console) tr_msg status_console ;;
         ipv4) tr_msg status_ipv4 ;;
@@ -1251,6 +1276,7 @@ show_status() {
         "$(tr_msg status_gap): ${BOLD}$(state_label "$(patch_state gap)")" \
         "$(tr_msg status_notes): ${BOLD}$(state_label "$(patch_state notes)")" \
         "$(tr_msg status_copy): ${BOLD}$(state_label "$(patch_state copy)")" \
+        "$(tr_msg status_fold): ${BOLD}$(state_label "$(patch_state fold)")" \
         "$(tr_msg status_storage): ${BOLD}$(state_label "$(patch_state storage)")" \
         "$(tr_msg status_console): ${BOLD}$(state_label "$(patch_state console)")" \
         "$(tr_msg status_ipv4): ${BOLD}$(state_label "$(patch_state ipv4)")" \
@@ -1275,7 +1301,7 @@ show_warning_and_confirm() {
 install_themes() {
     local name state backup_dir all_patched=1
 
-    for name in selector charts logs summary gap notes copy; do
+    for name in selector charts logs summary gap notes copy fold; do
         state="$(patch_state "$name")"
         if [[ "$state" == "unknown" ]]; then
             say_err "$(tr_msg incompatible)"
@@ -1299,14 +1325,14 @@ install_themes() {
     say_info "$(tr_msg backup_created): ${PMX_CYAN}${backup_dir}${RESET}"
 
     engine themes-write "$THEME_DIR" "$(theme_parts_dir)"
-    for name in selector charts logs summary gap notes copy; do
+    for name in selector charts logs summary gap notes copy fold; do
         state="$(patch_state "$name")"
         if [[ "$state" == "stock" || "$state" == "outdated" ]]; then
             engine apply "$name"
         fi
     done
 
-    for name in selector charts logs summary gap notes copy; do
+    for name in selector charts logs summary gap notes copy fold; do
         state="$(patch_state "$name")"
         if [[ "$state" != "patched" && "$state" != "native" ]]; then
             say_err "$(tr_msg install_failed)"
@@ -1501,7 +1527,7 @@ uninstall_all() {
         unknown+=("default")
     fi
     engine themes-remove "$THEME_DIR" "$(theme_parts_dir)"
-    for name in selector charts logs summary gap notes copy storage console ipv4; do
+    for name in selector charts logs summary gap notes copy fold storage console ipv4; do
         state="$(patch_state "$name")"
         if [[ "$state" == "patched" || "$state" == "outdated" ]]; then
             engine revert "$name"
@@ -2433,6 +2459,9 @@ pre:hover>.pmt-copy,.pmt-copy:focus-visible{color:#e2590b;opacity:1}
 .x-window-header-default .x-tool-img,.x-window-header-default .x-tool-tool-el,.x-window-header-default .x-component,.x-window-header-default .x-autocontainer-innerCt,.x-panel-header-default .x-tool-img,.x-panel-header-default .x-tool-tool-el,.x-panel-header-default .x-component,.x-panel-header-default .x-autocontainer-innerCt{color:#9a3412}
 .x-window-header-default .x-tool.x-tool-over::before,.x-panel-header-default .x-tool.x-tool-over::before{background-color:rgba(226,89,11,.1)}
 .x-window-header-default .x-title-text{font-weight:600}
+.x-title-text:has(>.left-aligned){display:flex;justify-content:space-between;gap:8px}
+.x-title-text:has(>.left-aligned)>div{min-inline-size:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x-title-text:has(>.left-aligned)>.right-aligned{display:flex;flex-flow:row wrap;flex-shrink:100000;justify-content:flex-end;min-inline-size:1.3em;max-block-size:1lh}
 .x-panel-header-default{border-radius:10px 10px 0 0}
 .x-window-header-default{border-radius:9px 9px 0 0}
 .x-panel-default:has(>.x-panel-header-default){border-radius:10px;clip-path:inset(0 round 10px)}
@@ -2545,6 +2574,9 @@ pre:hover>.pmt-copy,.pmt-copy:focus-visible{color:#f0690f;opacity:1}
 .x-window-header-default .x-tool-img,.x-window-header-default .x-tool-tool-el,.x-window-header-default .x-component,.x-window-header-default .x-autocontainer-innerCt,.x-panel-header-default .x-tool-img,.x-panel-header-default .x-tool-tool-el,.x-panel-header-default .x-component,.x-panel-header-default .x-autocontainer-innerCt{color:#ffc599}
 .x-window-header-default .x-tool.x-tool-over::before,.x-panel-header-default .x-tool.x-tool-over::before{background-color:rgba(240,105,15,.14)}
 .x-window-header-default .x-title-text{font-weight:600}
+.x-title-text:has(>.left-aligned){display:flex;justify-content:space-between;gap:8px}
+.x-title-text:has(>.left-aligned)>div{min-inline-size:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x-title-text:has(>.left-aligned)>.right-aligned{display:flex;flex-flow:row wrap;flex-shrink:100000;justify-content:flex-end;min-inline-size:1.3em;max-block-size:1lh}
 .x-panel-header-default{border-radius:10px 10px 0 0}
 .x-window-header-default{border-radius:9px 9px 0 0}
 .x-panel-default:has(>.x-panel-header-default){border-radius:10px;clip-path:inset(0 round 10px)}
